@@ -1,0 +1,40 @@
+{
+  "modelo": "SVM",
+  "parametros": {
+    "modelo__C": "1",
+    "modelo__gamma": "0.02"
+  },
+  "colunas_entrada": [
+    "Age",
+    "Income",
+    "AdSpend",
+    "ClickThroughRate",
+    "WebsiteVisits",
+    "PagesPerVisit",
+    "TimeOnSite",
+    "SocialShares",
+    "EmailOpens",
+    "EmailClicks",
+    "PreviousPurchases",
+    "LoyaltyPoints",
+    "Gender_Male",
+    "CampaignChannel_PPC",
+    "CampaignChannel_Referral",
+    "CampaignChannel_SEO",
+    "CampaignChannel_Social Media",
+    "CampaignType_Consideration",
+    "CampaignType_Conversion",
+    "CampaignType_Retention"
+  ],
+  "classe_positiva": "NaoConverteu = 1",
+  "validacao": "5-fold estratificado",
+  "f1_validacao_cruzada": 0.44,
+  "metricas_teste": {
+    "Acurácia": 0.805,
+    "Precisão": 0.351,
+    "Recall": 0.682,
+    "F1": 0.463,
+    "F1_macro": 0.672,
+    "ROC_AUC": 0.794
+  }
+}
