@@ -53,7 +53,17 @@ export function estimate(c: Customer): Prediction {
     factors: all.filter((f) => Math.abs(f.delta) > 0.05).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)),
   };
 }
-const localPredictor: Predictor = async (c) => estimate(c);
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+
+const apiPredictor: Predictor = async (c) => {
+  const r = await fetch(`${API_URL}/predict`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(c),
+  });
+  if (!r.ok) throw new Error(`API respondeu ${r.status}`);
+  return r.json();
+};
 
 /* ===================== Formulário ===================== */
 const CAMPAIGN_TYPES: CampaignType[] = ["Awareness", "Consideration", "Conversion", "Retention"];
@@ -73,7 +83,6 @@ const GROUPS: GroupDef[] = [
   { id: "campanha", title: "Campanha", sliders: [
     { key: "AdSpend", label: "Gasto com anúncios (US$)", min: 100, max: 10000, step: 100, fmt: (v) => `US$ ${int(v)}` },
     { key: "ClickThroughRate", label: "Taxa de cliques", min: 0.01, max: 0.3, step: 0.005, fmt: percent },
-    { key: "ConversionRate", label: "Taxa de conversão dos cliques", min: 0.01, max: 0.1, step: 0.005, fmt: percent },
   ]},
   { id: "engajamento", title: "Engajamento", hint: "é o que mais pesa", sliders: [
     { key: "TimeOnSite", label: "Tempo no site", min: 0.5, max: 15, step: 0.5, fmt: (v) => `${fmtNum(v)} min` },
@@ -141,7 +150,7 @@ interface Result {
 }
 
 /* ===================== Tela ===================== */
-export default function PrevisaoConversao({ predict = localPredictor }: { predict?: Predictor }) {
+export default function PrevisaoConversao({ predict = apiPredictor }: { predict?: Predictor }) {
   const [c, setC] = useState<Customer>(DEFAULT_CUSTOMER);
   const [result, setResult] = useState<Result | null>(null);
   const [loading, setLoading] = useState(false);
